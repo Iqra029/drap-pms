@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Enter values: {{ s.code }}</h4>
+<p>{{ s.product.product_name }}, batch {{ s.batch_no }}. Due {{ s.due_date }}.</p>
+{% include "why.html" %}
+<form method="post" onsubmit="return confirm('Submit results? They cannot be edited afterwards.')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="table-wrap">
+<table class="table align-middle">
+    <tr><th>Test</th><th>Limit</th><th>Value</th><th>Remarks</th></tr>
+    {% for t in s.tests %}
+    <tr>
+      <td>{{ t.test_name }}</td><td>{{ t.limit_text }}</td>
+      <td>
+        {% if t.expected %}
+        <select class="form-select" name="value_{{ t.id }}" required>
+          <option value="">Choose</option>
+          {% for c in choices[t.test_name] %}<option {% if form.get('value_' ~ t.id) == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+        {% else %}
+        <input class="form-control" type="number" step="any" min="0" name="value_{{ t.id }}" value="{{ form.get('value_' ~ t.id, '') }}" required>
+        {% endif %}
+      </td>
+      <td><input class="form-control" name="remarks_{{ t.id }}" maxlength="255" value="{{ form.get('remarks_' ~ t.id, '') }}"></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+  <button class="btn btn-primary">Submit results</button>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between">
+  <h4>Report: {{ s.code }}</h4>
+  <a class="btn btn-primary" href="{{ url_for('reports.pdf', sample_id=s.id) }}">Generate PDF</a>
+</div>
+<p>{{ s.product.product_name }} ({{ s.product.general_name }}), {{ s.product.manufacturer.name }}<br>
+  Reg. no. {{ s.product.registration_no }}, batch {{ s.batch_no }}, expiry {{ s.expiry_date }}<br>
+  Risk at intake: {{ s.risk_level }}</p>
+<div class="table-wrap">
+<table class="table">
+  <tr><th>Test</th><th>Limit</th><th>Observed</th><th>Result</th><th>Remarks</th></tr>
+  {% for t in s.tests %}
+  <tr class="{{ 'table-danger' if t.result == 'FAIL' }}">
+    <td>{{ t.test_name }}</td><td>{{ t.limit_text }}</td><td>{{ t.value }}</td><td>{{ t.result }}</td><td>{{ t.remarks or '' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h5>Overall result: {{ s.overall_result }}</h5>
+<a href="{{ url_for('auth.home') }}">Back to list</a>
+{% endblock %}

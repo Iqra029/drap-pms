@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import sample_table, stat %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h4 class="mb-0">Sample log</h4>
+  {% if current_user.role == 'receiver' %}<a class="btn btn-primary" href="{{ url_for('receiving.new') }}">+ New sample</a>{% endif %}
+</div>
+<div class="stats">
+  {{ stat("Total samples", samples|length) }}
+  {{ stat("With Lab Manager", samples|selectattr("status", "equalto", "With Lab Manager")|list|length, "warn") }}
+  {{ stat("With Analyst", samples|selectattr("status", "equalto", "With Analyst")|list|length) }}
+  {{ stat("Completed", samples|selectattr("status", "equalto", "Completed")|list|length) }}
+  {{ stat("Failed", samples|selectattr("overall_result", "equalto", "FAIL")|list|length, "bad") }}
+</div>
+{{ sample_table(samples) }}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import sample_table, stat %}
+{% block content %}
+<h4>My tests</h4>
+<div class="stats">
+  {{ stat("Pending", pending|length, "warn") }}
+  {{ stat("High risk pending", pending|selectattr("risk_level", "equalto", "High")|list|length, "bad") }}
+  {{ stat("Completed", done|length) }}
+  {{ stat("Failed", done|selectattr("overall_result", "equalto", "FAIL")|list|length, "bad") }}
+</div>
+<h5>Pending (highest risk first)</h5>
+{{ sample_table(pending, "test") }}
+<h5 class="mt-4">Completed</h5>
+{{ sample_table(done) }}
+{% endblock %}

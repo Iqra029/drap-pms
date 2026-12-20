@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Users</h4>
+<a href="{{ url_for('lab.index') }}">Back to samples</a>
+<div class="table-wrap">
+<table class="table mt-2">
+  <tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.role_name }}</td>
+    <td>
+      {% if u.approved %}Approved{% else %}
+      <form method="post" action="{{ url_for('auth.approve', user_id=u.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-success">Approve</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

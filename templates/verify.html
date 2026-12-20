@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-info">
+  <h4>Report found in the system</h4>
+  <p class="mb-0">{{ s.code }}: {{ s.product.product_name }}, batch {{ s.batch_no }}<br>
+  Overall result: <strong>{{ s.overall_result }}</strong>, completed {{ s.completed_at.date() }}</p>
+</div>
+{% endblock %}

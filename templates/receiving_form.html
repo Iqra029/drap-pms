@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% macro field(name, label, type="text") %}
+<div class="col-md-4">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <input class="form-control" id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') }}" {% if type == 'number' %}min="1"{% endif %} required>
+</div>
+{% endmacro %}
+{% macro dropdown(name, label, options) %}
+<div class="col-md-4">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <select class="form-select" id="{{ name }}" name="{{ name }}" required>
+    <option value="">Choose</option>
+    {% for o in options %}<option {% if form.get(name) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+{% block content %}
+<h4>Receive a sample</h4>
+<div class="card mb-3">
+  <div class="card-body">
+    <label class="form-label">Read label automatically (take or upload a photo)</label>
+    <div class="input-group">
+      <input class="form-control" type="file" id="labelImage" accept="image/*" capture="environment">
+      <button class="btn btn-secondary" type="button" id="readLabel" data-url="{{ url_for('receiving.read_label') }}">Read label</button>
+    </div>
+    <div class="form-text" id="ocrStatus">Always check the filled values against the pack.</div>
+  </div>
+</div>
+<form method="post" class="row g-3">
+  <input type="hidden" name="csrf_token" id="csrf" value="{{ csrf_token() }}">
+  {{ field("product_name", "Product name") }}
+  {{ field("general_name", "General name") }}
+  {{ field("company_name", "Company name") }}
+  {{ field("registration_no", "Registration no.") }}
+  {{ field("batch_no", "Batch no.") }}
+  {{ dropdown("dosage_form", "Dosage form", forms) }}
+  {{ field("mfg_date", "Mfg date", "date") }}
+  {{ field("expiry_date", "Expiry date", "date") }}
+  {{ field("quantity", "Quantity", "number") }}
+  {{ dropdown("unit", "Units", ["Tablets", "Capsules", "Bottles", "Vials", "Ampoules", "Tubes", "Packs"]) }}
+  {{ dropdown("cold_chain", "Cold chain", cold) }}
+  {{ dropdown("region", "Region", regions) }}
+  {{ field("sender", "Sender") }}
+  <div class="col-12"><button class="btn btn-primary">Send to Lab Manager</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/main.js') }}"></script>{% endblock %}

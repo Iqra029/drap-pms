@@ -1,0 +1,30 @@
+{% macro stat(label, value, kind="") %}
+<div class="stat {{ kind }}"><b>{{ value }}</b><span>{{ label }}</span></div>
+{% endmacro %}
+
+{% macro sample_table(samples, action=None) %}
+<div class="table-wrap">
+<table class="table table-hover align-middle table-stack">
+  <tr><th>Code</th><th>Product</th><th>Batch</th><th>Company</th><th>Risk</th><th>Status</th><th>Result</th><th></th></tr>
+  {% for s in samples %}
+  <tr>
+    <td data-label="Code">{{ s.code }}</td>
+    <td data-label="Product">{{ s.product.product_name }}</td>
+    <td data-label="Batch">{{ s.batch_no }}</td>
+    <td data-label="Company">{{ s.product.manufacturer.name }}</td>
+    <td data-label="Risk"><span class="badge rounded-pill text-bg-{{ s.risk_colour }}">{{ s.risk_level }} {{ "%.0f"|format(s.risk_score * 100) }}%</span></td>
+    <td data-label="Status">{{ s.status }}</td>
+    <td data-label="Result">{% if s.overall_result %}<span class="badge text-bg-{{ 'danger' if s.overall_result == 'FAIL' else 'success' }}">{{ s.overall_result }}</span>{% else %}-{% endif %}</td>
+    <td data-label="">
+      {% if s.status == 'Completed' %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('reports.view', sample_id=s.id) }}">Report</a>
+      {% elif action == 'assign' %}<a class="btn btn-sm btn-primary" href="{{ url_for('lab.assign', sample_id=s.id) }}">Assign tests</a>
+      {% elif action == 'test' %}<a class="btn btn-sm btn-primary" href="{{ url_for('analyst.test', sample_id=s.id) }}">Enter values</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="text-muted">No samples yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endmacro %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import stat %}
+{% block content %}
+<h4>AI model results</h4>
+{% if not m %}
+<div class="alert alert-warning">No results yet. Run <code>ml/train_model.py</code> first.</div>
+{% else %}
+{% set b = m.models[m.best] %}
+<p>Trained on <strong>{{ m.data }}</strong>: {{ m.rows }} rows, {{ "%.0f"|format(m.failure_rate * 100) }}% failures. Tested on {{ m.test_rows }} rows not used for training.</p>
+<div class="stats">
+  {{ stat("Model in use", m.best) }}
+  {{ stat("Failures caught (recall)", "%.0f%%"|format(b.recall * 100)) }}
+  {{ stat("Flags that were right (precision)", "%.0f%%"|format(b.precision * 100), "warn") }}
+  {{ stat("ROC-AUC", "%.2f"|format(b.roc_auc)) }}
+</div>
+
+<h5>Comparison</h5>
+<div class="table-wrap"><table class="table">
+  <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>Threshold</th></tr>
+  {% for name, r in m.models.items() %}
+  <tr><td>{{ name }}</td>
+    {% for key in ['accuracy', 'precision', 'recall', 'f1', 'roc_auc', 'threshold'] %}<td>{{ "%.2f"|format(r[key]) }}</td>{% endfor %}
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="small text-muted">At the usual 0.50 threshold, {{ m.best }} would catch only {{ "%.0f"|format(b.default_recall * 100) }}% of failures. A lower threshold catches more, but raises more false alarms.</p>
+
+<h5>Confusion matrices</h5>
+<div class="row g-3 mb-3">
+  {% for name, r in m.models.items() %}
+  <div class="col-md-6"><div class="table-wrap"><table class="table text-center">
+    <tr><th>{{ name }}</th><th>Predicted pass</th><th>Predicted fail</th></tr>
+    <tr><th>Really passed</th><td class="table-success">{{ r.tn }}</td><td class="table-warning">{{ r.fp }}</td></tr>
+    <tr><th>Really failed</th><td class="table-danger">{{ r.fn }}</td><td class="table-success">{{ r.tp }}</td></tr>
+  </table></div></div>
+  {% endfor %}
+</div>
+
+<h5>Which factors matter most</h5>
+<div class="card"><div class="card-body">
+  {% set top = m.importance.values()|max %}
+  {% for name, value in m.importance.items() %}
+  <div class="d-flex justify-content-between small"><span>{{ name.replace('_', ' ') }}</span><span>{{ "%.3f"|format(value) }}</span></div>
+  <div class="progress mb-2"><div class="progress-bar" style="width: {{ [0, 100 * value / top if top > 0 else 0]|max }}%"></div></div>
+  {% endfor %}
+  <div class="small text-muted">Drop in ROC-AUC when that factor is shuffled. A value near zero means the model barely uses it.</div>
+</div></div>
+{% endif %}
+{% endblock %}

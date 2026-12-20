@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import sample_table, stat %}
+{% block content %}
+<h4>Lab Manager dashboard</h4>
+<div class="stats">
+  {{ stat("Waiting for tests", waiting|length, "warn") }}
+  {{ stat("High risk waiting", waiting|selectattr("risk_level", "equalto", "High")|list|length, "bad") }}
+  {{ stat("With Analyst", others|selectattr("status", "equalto", "With Analyst")|list|length) }}
+  {{ stat("Completed", others|selectattr("status", "equalto", "Completed")|list|length) }}
+  {{ stat("Failed", others|selectattr("overall_result", "equalto", "FAIL")|list|length, "bad") }}
+</div>
+<h5>Waiting for test assignment (highest risk first)</h5>
+{{ sample_table(waiting, "assign") }}
+<h5 class="mt-4">Assigned and completed</h5>
+{{ sample_table(others) }}
+{% endblock %}

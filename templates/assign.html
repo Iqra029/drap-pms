@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Assign tests: {{ s.code }}</h4>
+<p>{{ s.product.product_name }} ({{ s.product.dosage_form }}), batch {{ s.batch_no }}, cold chain: {{ s.cold_chain }}<br>
+  Risk: <span class="badge text-bg-{{ s.risk_colour }}">{{ s.risk_level }} {{ "%.0f"|format(s.risk_score * 100) }}%</span>
+  Suggested tests are already ticked.</p>
+{% include "why.html" %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="table-wrap">
+<table class="table align-middle">
+    <tr><th>Test</th><th>Lower limit</th><th>Upper limit / expected</th></tr>
+    {% for name, spec in specs.items() %}
+    <tr>
+      <td><label><input type="checkbox" class="form-check-input me-2" name="tests" value="{{ name }}" {% if name in suggested %}checked{% endif %}>{{ name }}</label></td>
+      {% if spec.expected %}
+      <td>-</td><td>{{ spec.expected }}</td>
+      {% else %}
+      <td><input class="form-control" type="number" step="any" name="low_{{ name }}" value="{{ spec.low }}" required></td>
+      <td><input class="form-control" type="number" step="any" name="high_{{ name }}" value="{{ spec.high }}" required></td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Analyst</label>
+      <select class="form-select" name="analyst_id" required>
+        <option value="">Choose</option>
+        {% for a in analysts %}<option value="{{ a.id }}">{{ a.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Due date</label>
+      <input class="form-control" type="date" name="due_date" min="{{ today }}" required>
+    </div>
+  </div>
+  <button class="btn btn-primary mt-3">Send to Analyst</button>
+</form>
+{% endblock %}

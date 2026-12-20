@@ -1,0 +1,12 @@
+<div class="card mb-3"><div class="card-body">
+  <h5>Why this risk level?</h5>
+  <p class="mb-2">Current model estimate: <strong>{{ "%.0f"|format(why[0] * 100) }}%</strong> chance of failing.</p>
+  {% if why[1] %}
+  <ul class="mb-2">
+    {% for text, points in why[1] %}<li>{{ text }} <span class="text-danger">(+{{ points }} points)</span></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="mb-2">No single warning factor raises the score.</p>
+  {% endif %}
+  <div class="small text-muted">Points show how much the score would drop if that factor were normal. They need not add up to the total. This explains the model, not the real cause.</div>
+</div></div>
